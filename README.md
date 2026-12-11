@@ -3,4 +3,4 @@
 
 [Подробный отчет о выполнении итогового задания](Report%20and%20Appendices/00_report.pdf)
 
-[ER-диаграмма]
+[ER-диаграмма](Report%20and%20Appendices/05_er_diagram.png)
