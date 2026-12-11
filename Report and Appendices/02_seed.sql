@@ -1,10 +1,10 @@
 -- =====================================================================
 -- Файл 02_seed.sql — тестовые данные
 -- Запускать после 01_schema.sql: psql -d university -f 02_seed.sql
--- Все персональные данные вымышленные.
+-- Все персональные данные вымышленные
 -- Данные подобраны так, чтобы каждый из 14 запросов (03_queries.sql)
--- возвращал непустой и показательный результат.
--- Текущий семестр в данных — осенний 2026/2027 (01.09.2026–31.01.2027).
+-- возвращал непустой и показательный результат
+-- Текущий семестр в данных — осенний 2026/2027 (01.09.2026–31.01.2027)
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -36,7 +36,7 @@ INSERT INTO subjects (name, category_id, credits) VALUES
  ('Программирование',          3, 5),
  ('Базы данных',               3, 4),
  ('Экономика',                 4, 3),
- ('Начертательная геометрия',  5, 3);   -- больше не преподаётся (удаляется в запросе 13)
+ ('Начертательная геометрия',  5, 3);   
 
 -- ---------------------------------------------------------------------
 -- 3. Преподаватели
@@ -104,11 +104,11 @@ INSERT INTO semesters (academic_year, term, start_date, end_date) VALUES
 
 -- ---------------------------------------------------------------------
 -- 7. Курсы по учебному плану
---    sem_no — номер семестра обучения группы (1, 2, 3 ...).
---    Номер вычисляется как (учебный год − год набора) × 2 + term.
+--    sem_no — номер семестра обучения группы (1, 2, 3 ...)
+--    Номер вычисляется как (учебный год − год набора) × 2 + term
 --    Для одного предмета в разных группах могут быть разные
---    преподаватели (Матанализ в ИТ-24-2 ведёт Морозова) — это нужно
---    для сравнения групп и методик в запросе 10.
+--    преподаватели (Матанализ в ИТ-24-2 ведет Морозова) — это нужно
+--    для сравнения групп и методик в запросе 10
 -- ---------------------------------------------------------------------
 WITH plan(sem_no, subject_name, teacher_email, only_group) AS (
     VALUES
@@ -134,7 +134,7 @@ WITH plan(sem_no, subject_name, teacher_email, only_group) AS (
 )
 INSERT INTO courses (subject_id, teacher_id, group_id, semester_id)
 SELECT sb.subject_id,
-       -- в группе ИТ-24-2 матанализ ведёт другой преподаватель
+       -- в группе ИТ-24-2 матанализ ведет другой преподаватель
        CASE WHEN g.group_code = 'ИТ-24-2' AND sb.name = 'Математический анализ'
             THEN (SELECT teacher_id FROM teachers WHERE email = 'morozova.as@univ.edu')
             ELSE t.teacher_id END,
@@ -146,7 +146,7 @@ JOIN teachers       t  ON t.email  = p.teacher_email
 JOIN semesters      s  ON TRUE
 JOIN student_groups g  ON (s.academic_year - g.enrollment_year) * 2 + s.term = p.sem_no
 WHERE s.academic_year >= g.enrollment_year
-  -- начертательная геометрия читалась только набору 2024 года, затем её исключили
+  -- начертательная геометрия читалась только набору 2024 года, затем ее исключили
   AND NOT (p.subject_name = 'Начертательная геометрия' AND g.enrollment_year > 2024);
 
 -- ---------------------------------------------------------------------
@@ -160,11 +160,10 @@ JOIN semesters s ON s.semester_id = c.semester_id;
 
 -- ---------------------------------------------------------------------
 -- 9. Оценки
---    Прошедшие семестры: 2 текущие оценки + 1 экзамен.
---    Текущий семестр: 3 текущие оценки (экзамены ещё не сданы).
+--    Прошедшие семестры: 2 текущие оценки + 1 экзамен
+--    Текущий семестр: 3 текущие оценки (экзамены еще не сданы)
 --    Значение оценки вычисляется детерминированной формулой, поэтому
---    данные одинаковы при каждом запуске. Учитываются «способности»
---    студента и то, что группа ИТ-24-1 в среднем сильнее (для запроса 10).
+--    данные одинаковы при каждом запуске 
 -- ---------------------------------------------------------------------
 WITH base AS (
     SELECT e.enrollment_id, e.student_id, c.course_id, c.teacher_id,
@@ -176,7 +175,6 @@ WITH base AS (
     JOIN student_groups g ON g.group_id    = c.group_id
 ),
 slots AS (
-    -- k = 0,1 — текущие оценки; k = 2 — экзамен (для прошедших) или третья текущая
     SELECT b.*, k FROM base b CROSS JOIN generate_series(0, 2) AS k
 ),
 calc AS (
@@ -189,31 +187,22 @@ SELECT enrollment_id,
        teacher_id,
        GREATEST(2, LEAST(5,
              CASE WHEN v < 1 THEN 2 WHEN v < 4 THEN 3 WHEN v < 7 THEN 4 ELSE 5 END
-             -- «способности» студента: у части студентов оценки выше/ниже
              + CASE student_id % 4 WHEN 0 THEN 1 WHEN 3 THEN -1 ELSE 0 END
-             -- группа ИТ-24-1 в среднем сильнее
              + CASE WHEN group_code = 'ИТ-24-1' AND v BETWEEN 1 AND 3 THEN 1 ELSE 0 END)),
        CASE WHEN is_past AND k = 2 THEN 'exam' ELSE 'current' END,
        CASE
-         WHEN is_past AND k = 2 THEN end_date - 10                 -- сессия
+         WHEN is_past AND k = 2 THEN end_date - 10    
          WHEN is_past           THEN start_date + 30 + k * 40
-         ELSE DATE '2026-09-25' + k * 28                           -- 25.09, 23.10, 20.11.2026
+         ELSE DATE '2026-09-25' + k * 28
        END
 FROM calc;
 
--- ---------------------------------------------------------------------
--- 10. Специальные сценарии для показательных результатов запросов
--- ---------------------------------------------------------------------
--- 10.1. Орлова М. (ИТ-24-1) и Ковалёв А. (ИТ-25-1) — круглые отличники:
---       все оценки «5» (запрос 8).
 UPDATE grades SET grade_value = 5
 WHERE enrollment_id IN (
     SELECT e.enrollment_id FROM enrollments e
     JOIN students st ON st.student_id = e.student_id
     WHERE st.email IN ('orlova.m@student.edu', 'kovalev.a@student.edu'));
 
--- 10.2. Белов К. (ЭК-24-1): сильный в математике (все «5»),
---       слабый в гуманитарных (все «2») — запрос 6.
 UPDATE grades g SET grade_value = CASE sc.name WHEN 'Математические' THEN 5 ELSE 2 END
 FROM enrollments e
 JOIN students st           ON st.student_id = e.student_id
@@ -224,8 +213,6 @@ WHERE g.enrollment_id = e.enrollment_id
   AND st.email = 'belov.k@student.edu'
   AND sc.name IN ('Математические', 'Гуманитарные');
 
--- 10.3. Текущий семестр: по «Методам оптимизации» серия двоек
---       за контрольную 20.11.2026 у группы ЭК-24-1 (запрос 7).
 UPDATE grades g SET grade_value = 2, comment = 'Контрольная работа'
 FROM enrollments e
 JOIN students st ON st.student_id = e.student_id
@@ -237,9 +224,3 @@ WHERE g.enrollment_id = e.enrollment_id
   AND gr.group_code = 'ЭК-24-1'
   AND g.grade_date = DATE '2026-11-20'
   AND st.email <> 'belov.k@student.edu';
-
--- Быстрая проверка объёма данных:
--- SELECT 'students', count(*) FROM students UNION ALL
--- SELECT 'courses', count(*) FROM courses UNION ALL
--- SELECT 'enrollments', count(*) FROM enrollments UNION ALL
--- SELECT 'grades', count(*) FROM grades;
