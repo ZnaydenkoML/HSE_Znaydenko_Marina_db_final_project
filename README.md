@@ -12,3 +12,5 @@
 [Проверка работы ограничений](Report%20and%20Appendices/04_constraint_test.sql)
 
 [ER-диаграмма](Report%20and%20Appendices/05_er_diagram.png)
+
+[Общий файл со структурой базы данных, тестовыми данными и SQL-запросами](Report%20and%20Appendices/university_full.sql) 
