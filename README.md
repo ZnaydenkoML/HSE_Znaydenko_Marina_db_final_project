@@ -3,4 +3,6 @@
 
 [Подробный отчет о выполнении итогового задания](Report%20and%20Appendices/00_report.pdf)
 
+[Структура базы данных](Report%20and%20Appendices/01_schema.sql)
+
 [ER-диаграмма](Report%20and%20Appendices/05_er_diagram.png)
