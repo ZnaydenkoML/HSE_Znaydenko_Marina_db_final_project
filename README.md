@@ -5,4 +5,6 @@
 
 [Структура базы данных](Report%20and%20Appendices/01_schema.sql)
 
+[Тестовые данные](Report%20and%20Appendices/02_seed.sql)
+
 [ER-диаграмма](Report%20and%20Appendices/05_er_diagram.png)
