@@ -7,4 +7,6 @@
 
 [Тестовые данные](Report%20and%20Appendices/02_seed.sql)
 
+[Запросы к базе данных](Report%20and%20Appendices/03_queries.sql)
+
 [ER-диаграмма](Report%20and%20Appendices/05_er_diagram.png)
