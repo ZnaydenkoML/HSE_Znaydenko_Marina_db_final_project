@@ -9,4 +9,6 @@
 
 [Запросы к базе данных](Report%20and%20Appendices/03_queries.sql)
 
+[Проверка работы ограничений](Report%20and%20Appendices/04_constraint_test.sql)
+
 [ER-диаграмма](Report%20and%20Appendices/05_er_diagram.png)
